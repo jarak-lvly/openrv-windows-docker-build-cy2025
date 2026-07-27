@@ -1,0 +1,27 @@
+services:
+  windows:
+    image: dockurr/windows
+    container_name: windows
+    environment:
+      VERSION: ${VERSION}
+      USERNAME: ${USERNAME}
+      PASSWORD: ${PASSWORD}
+      CPU_CORES: ${CPU_CORES}
+      RAM_SIZE: ${RAM_SIZE}
+      DISK_SIZE: ${DISK_SIZE}
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - 127.0.0.1:8006:8006
+      - 127.0.0.1:3389:3389/tcp
+      - 127.0.0.1:3389:3389/udp
+    volumes:
+      - ./win11:/storage
+      - ./oem:/oem
+      - ${SHARED_DIR}:/shared
+    restart: always
+    stop_grace_period: 2m
+

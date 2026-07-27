@@ -1,0 +1,7 @@
+.env
+oem/downloads/
+*.log
+win11/*
+!win11/.gitkeep
+shared/*
+!shared/README.md
