@@ -211,5 +211,5 @@ Current limitations:
 
 ## Licensing
 
-This repository contains only original documentation, helper scripts, and patch files. All third-party software must be obtained from their respective projects under their own licenses.
+This repository contains only original build automation, documentation, and helper scripts. All third-party software, including OpenRV, dockur/windows, Microsoft Windows, Qt, Visual Studio Build Tools, MSYS2, Git, CMake, Python, Strawberry Perl, Rust, and other dependencies, must be obtained from their respective projects and remain subject to their own licenses.
 
