@@ -106,3 +106,40 @@ is_pe_x64() {
 openrv_source_dir() {
   printf '%s\n' "${1:-${OPENRV_SOURCE_DIR}}"
 }
+
+available_disk_kib() {
+  df -Pk "$1" | awk 'END {print $4}'
+}
+
+check_disk_space() {
+  local path="$1"
+  local minimum_gib="$2"
+  local mode="${3:-require}"
+  local available_kib minimum_kib available_gib
+
+  [[ "${minimum_gib}" =~ ^[0-9]+$ ]] \
+    || fatal "Invalid disk-space threshold: ${minimum_gib}"
+
+  available_kib="$(available_disk_kib "${path}")"
+
+  [[ "${available_kib}" =~ ^[0-9]+$ ]] \
+    || fatal "Unable to determine available disk space: ${path}"
+
+  minimum_kib=$((minimum_gib * 1024 * 1024))
+
+  available_gib="$(awk -v kib="${available_kib}" \
+    'BEGIN {printf "%.2f", kib / 1048576}')"
+
+  log "Available disk space at ${path}: ${available_gib} GiB"
+  log "Recommended minimum: ${minimum_gib} GiB"
+
+  if (( available_kib < minimum_kib )); then
+    if [[ "${mode}" == "warn" ]]; then
+      warn "Available disk space is below the recommended minimum."
+    else
+      fatal "Insufficient disk space at ${path}."
+    fi
+  else
+    log "Disk-space check passed."
+  fi
+}

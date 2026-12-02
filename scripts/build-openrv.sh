@@ -100,6 +100,15 @@ if [[ "${MODE}" == "prepare" ]]; then
   exit 0
 fi
 
+# Check available disk space before configuration or compilation.
+if [[ -f "${SOURCE_DIR}/_build/stage/app/bin/rv.exe" ]]; then
+  log "Existing compiled build detected."
+  check_disk_space "${SOURCE_DIR}" "${MIN_BUILD_FREE_GIB}" warn
+else
+  log "Fresh or incomplete build detected."
+  check_disk_space "${SOURCE_DIR}" "${MIN_BUILD_FREE_GIB}" require
+fi
+
 cd "${SOURCE_DIR}"
 
 export RV_VFX_PLATFORM="${VFX_PLATFORM}"

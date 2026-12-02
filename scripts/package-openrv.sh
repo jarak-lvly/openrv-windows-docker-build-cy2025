@@ -126,6 +126,11 @@ is_pe_x64 "${STAGED_RV}" \
 
 run_logged file "${STAGED_RV}"
 run_logged df -h "${SOURCE_DIR}" "${OUTPUT_DIR}"
+# Check space for the temporary installation and compressed archive.
+log "Checking packaging disk-space requirements."
+
+check_disk_space "${SOURCE_DIR}" "${MIN_PACKAGE_FREE_GIB}" require
+check_disk_space "${OUTPUT_DIR}" "${MIN_PACKAGE_FREE_GIB}" require
 
 ARCHIVE="${OUTPUT_DIR}/${OUTPUT_NAME}"
 CHECKSUM="${ARCHIVE}.sha256"
