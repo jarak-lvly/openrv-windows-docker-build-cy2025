@@ -5,3 +5,7 @@ win11/*
 !win11/.gitkeep
 shared/*
 !shared/README.md
+
+# Generated OpenRV packages
+output/*
+!output/.gitkeep

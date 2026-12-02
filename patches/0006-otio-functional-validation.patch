@@ -1,0 +1,68 @@
+diff --git a/src/build/test_python_imports.py b/src/build/test_python_imports.py
+index 966d3475..5dace7f5 100644
+--- a/src/build/test_python_imports.py
++++ b/src/build/test_python_imports.py
+@@ -87,6 +87,46 @@ def try_import(package_name):
+         raise
+ 
+ 
++def test_otio_functionality():
++    """Validate OTIO manifest loading and timeline serialization."""
++    import opentimelineio as otio
++
++    adapters = otio.adapters.suffixes_with_defined_adapters(read=True)
++    expected_adapters = {"otio", "otioz", "otiod"}
++
++    if not expected_adapters.issubset(adapters):
++        raise RuntimeError(f"Missing OTIO adapters: {expected_adapters - adapters}")
++
++    timeline = otio.schema.Timeline(name="Test Timeline")
++    track = otio.schema.Track(name="V1")
++    timeline.tracks.append(track)
++
++    clip = otio.schema.Clip(
++        name="Test Clip",
++        source_range=otio.opentime.TimeRange(
++            otio.opentime.RationalTime(0, 24),
++            otio.opentime.RationalTime(100, 24),
++        ),
++    )
++    track.append(clip)
++
++    serialized = otio.adapters.write_to_string(timeline)
++    restored = otio.adapters.read_from_string(serialized)
++
++    if restored.name != "Test Timeline":
++        raise RuntimeError("OTIO timeline name mismatch")
++
++    if restored.tracks[0][0].name != "Test Clip":
++        raise RuntimeError("OTIO clip name mismatch")
++
++    if restored.duration() != otio.opentime.RationalTime(100, 24):
++        raise RuntimeError("OTIO timeline duration mismatch")
++
++    print(f"  OTIO version: {otio.__version__}")
++    print(f"  OTIO adapters: {sorted(adapters)}")
++    print("  OTIO functional validation: PASSED")
++
++
+ def test_imports():
+     """Test that all required packages can be imported."""
+     # No PATH manipulation needed.
+@@ -144,6 +184,16 @@ def test_imports():
+ 
+             # Keep failure output minimal; detailed diagnostics removed.
+ 
++    if "opentimelineio" in successful_imports:
++        try:
++            print("Testing OTIO functionality...")
++            test_otio_functionality()
++            successful_imports.append("OTIO functional validation")
++        except Exception as e:
++            print("FAILED")
++            print(f"  Error: {type(e).__name__}: {e}")
++            failed_imports.append(("OTIO functional validation", e))
++
+     print()
+     print("=" * 80)
+     print(f"Results: {len(successful_imports)} passed, {len(failed_imports)} failed")
